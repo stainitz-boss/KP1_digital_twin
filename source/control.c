@@ -1,3 +1,8 @@
+/**
+ * @file control.c
+ * @brief Реализация преобразования X→Q и контроля серии
+ */
+
 #include "control.h"
 #include <stdio.h>
 
