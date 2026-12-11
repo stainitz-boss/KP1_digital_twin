@@ -1,3 +1,11 @@
+/**
+ * @file main.c
+ * @brief Главный модуль: меню, настройки и цикл обработки измерений
+ *
+ * Курсовой проект: Цифровой двойник электродвигателя (Вариант A20)
+ * Автор: Гусев Данил БИЦТ-261
+ */
+
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
@@ -13,7 +21,8 @@
 
 static int process_stream(FILE *fp, double q0, int series_limit);
 
-int main(void) {
+int main(void)
+{
     setlocale(LC_ALL, "RUS");
 
     double q0 = 30.0;
