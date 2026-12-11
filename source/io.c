@@ -1,3 +1,8 @@
+/**
+ * @file io.c
+ * @brief Реализация функций ввода/вывода
+ */
+
 #include "io.h"
 #include <stdio.h>
 #include <string.h>
