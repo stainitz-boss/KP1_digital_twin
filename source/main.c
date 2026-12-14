@@ -10,8 +10,6 @@
 
 #include <stdio.h>
 #include <locale.h>
-#include <string.h>
-#include <stdlib.h>
 
 #include "control.h"
 #include "io.h"
@@ -19,6 +17,7 @@
 #define DEFAULT_FILE "control.txt"
 #define DEFAULT_SERIES_LIMIT 4
 
+/* Прототип вспомогательной функции */
 static int process_stream(FILE *fp, double q0, int series_limit);
 
 int main(void)
@@ -29,42 +28,53 @@ int main(void)
     int series_limit = DEFAULT_SERIES_LIMIT;
     int choice;
     char filename[256];
-    FILE *fp = NULL;
-    int need_close = 0;
+    FILE *fp;
     int n;
+    int c;
 
-    print_banner();
+    printf("============================================================\n");
+    printf("  Цифровой двойник электродвигателя (Вариант A20)\n");
+    printf("  Датчик: сила тока, А\n");
+    printf("  Контроль типа B: серия отклонений от Q0 в одну сторону\n");
+    printf("============================================================\n\n");
 
     printf("Введите начальное целевое значение Q0: ");
     if (scanf("%lf", &q0) != 1) {
         fprintf(stderr, "Ошибка ввода Q0. Используется значение по умолчанию 30.0\n");
         q0 = 30.0;
-        int c;
         while ((c = getchar()) != '\n' && c != EOF) {}
     }
     printf("Текущее Q0 = %.2f\n", q0);
     printf("Текущий порог серии = %d\n", series_limit);
 
     do {
-        print_menu();
+        printf("\n----------- ГЛАВНОЕ МЕНЮ -----------\n");
+        printf("1) Обработать файл control.txt\n");
+        printf("2) Обработать другой файл (ввести имя)\n");
+        printf("3) Читать из стандартного ввода (stdin)\n");
+        printf("4) Настроить порог серии\n");
+        printf("5) Настроить Q0\n");
+        printf("0) Выход\n");
+        printf("------------------------------------\n");
+        printf("Ваш выбор: ");
 
         if (scanf("%d", &choice) != 1) {
             fprintf(stderr, "Ошибка ввода пункта меню\n");
-            int c;
             while ((c = getchar()) != '\n' && c != EOF) {}
             choice = -1;
             continue;
         }
-
-        int c;
         while ((c = getchar()) != '\n' && c != EOF) {}
 
         switch (choice) {
         case 1:
             printf("\nОбработка файла %s ...\n", DEFAULT_FILE);
-            if (open_source(DEFAULT_FILE, &fp, &need_close) != 0) break;
+            fp = open_source(DEFAULT_FILE);
+            if (fp == NULL)
+                break;
             n = process_stream(fp, q0, series_limit);
-            if (need_close) fclose(fp);
+            if (fp != stdin)
+                fclose(fp);
             printf("------------------------------------------------------------\n");
             printf("Обработано значений: %d\n", n);
             if (n == 0)
@@ -80,9 +90,12 @@ int main(void)
             while ((c = getchar()) != '\n' && c != EOF) {}
 
             printf("\nОбработка файла %s ...\n", filename);
-            if (open_source(filename, &fp, &need_close) != 0) break;
+            fp = open_source(filename);
+            if (fp == NULL)
+                break;
             n = process_stream(fp, q0, series_limit);
-            if (need_close) fclose(fp);
+            if (fp != stdin)
+                fclose(fp);
             printf("------------------------------------------------------------\n");
             printf("Обработано значений: %d\n", n);
             if (n == 0)
@@ -94,7 +107,7 @@ int main(void)
             printf("Вводите числа по одному (или через пробел).\n");
             printf("Для завершения ввода нажмите Ctrl+D (Linux/Mac) или Ctrl+Z (Windows) и Enter.\n\n");
 
-            if (open_source("-", &fp, &need_close) != 0) break;
+            fp = open_source("-");
             n = process_stream(fp, q0, series_limit);
             printf("------------------------------------------------------------\n");
             printf("Обработано значений: %d\n", n);
@@ -140,6 +153,13 @@ int main(void)
     return 0;
 }
 
+/**
+ * @brief Обрабатывает поток данных (файл или stdin).
+ * @param fp Открытый поток.
+ * @param q0 Целевое значение.
+ * @param series_limit Порог длины серии.
+ * @return Количество успешно обработанных значений.
+ */
 static int process_stream(FILE *fp, double q0, int series_limit)
 {
     double x;
@@ -147,34 +167,25 @@ static int process_stream(FILE *fp, double q0, int series_limit)
     int series = 0;
     int dir = 0;
     State state;
-    Rc rc;
     int n = 0;
 
     printf("------------------------------------------------------------\n");
 
     while (fscanf(fp, "%lf", &x) == 1) {
-        rc = validate_x(x);
-        if (rc == RC_RANGE) {
+        if (validate_x(x) == RC_RANGE) {
             fprintf(stderr,
                     "X = %.2f   Ошибка: X вне допустимого диапазона [%.1f; %.1f]\n",
                     x, X_MIN, X_MAX);
             continue;
         }
 
-        convert_x_to_q(x, &q);
+        q = convert_x_to_q(x);
         n++;
 
         state = check_series(q, q0, &series, &dir, series_limit);
 
         printf("X = %.2f   Q = %.2f   серия = %d   ", x, q, series);
         print_state(state);
-
-        if (state == STATE_ALARM && series == series_limit) {
-            printf("  [порог серии достигнут]");
-        }
-        if (q == q0) {
-            printf("  [сброс серии: Q = Q0]");
-        }
         printf("\n");
     }
 
