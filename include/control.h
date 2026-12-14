@@ -6,7 +6,7 @@
 #ifndef CONTROL_H
 #define CONTROL_H
 
-/** Коды возврата */
+/** Коды возврата валидации */
 typedef enum {
     RC_OK = 0,      /**< Успех */
     RC_RANGE        /**< Значение вне допустимого диапазона */
@@ -15,7 +15,8 @@ typedef enum {
 /** Состояния процесса */
 typedef enum {
     STATE_NORM = 0, /**< Норма */
-    STATE_ALARM     /**< Тревога */
+    STATE_ALARM,    /**< Тревога */
+    STATE_ERROR     /**< Ошибка ввода (X вне диапазона) */
 } State;
 
 #define X_MIN 0.0
@@ -31,10 +32,9 @@ Rc validate_x(double x);
 /**
  * @brief Преобразует показание датчика X в индикатор Q по кусочной функции.
  * @param x Показание датчика (А).
- * @param[out] q Указатель для записи вычисленного Q.
- * @return RC_OK при успехе.
+ * @return Вычисленное значение Q.
  */
-Rc convert_x_to_q(double x, double *q);
+double convert_x_to_q(double x);
 
 /**
  * @brief Выполняет контроль типа B: ищет серию отклонений от Q0 в одну сторону.
