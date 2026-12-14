@@ -88,7 +88,8 @@ $$
 ## Этап 3. Структура программы
 
 ### Программа построена модульно:
-<img width="721" height="719" alt="image" src="https://github.com/user-attachments/assets/2e78d99c-413c-41d3-9b66-ab279100a8e7" />
+<img width="699" height="748" alt="image" src="https://github.com/user-attachments/assets/421bdbaa-443b-4d0a-af3e-20f1eee4f939" />
+
 
 
 ### Основные функции
