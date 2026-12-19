@@ -26,3 +26,12 @@ FILE *open_source(const char *filename)
     }
     return fp;
 }
+
+/**
+ * @brief Очищает буфер ввода до конца строки или EOF.
+ */
+void clear_input_buffer(void)
+{
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {}
+}
