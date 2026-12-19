@@ -2,7 +2,7 @@ CC       = gcc
 CFLAGS   = -Wall -Wextra -std=c99 -Iinclude
 LDFLAGS  =
 
-SRC_DIR  = src
+SRC_DIR  = source
 OBJ_DIR  = obj
 
 SOURCES  = $(SRC_DIR)/main.c $(SRC_DIR)/control.c $(SRC_DIR)/io.c $(SRC_DIR)/process.c
