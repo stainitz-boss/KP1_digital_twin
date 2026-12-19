@@ -88,8 +88,7 @@ $$
 ## Этап 3. Структура программы
 
 ### Программа построена модульно:
-<img width="699" height="748" alt="image" src="https://github.com/user-attachments/assets/421bdbaa-443b-4d0a-af3e-20f1eee4f939" />
-
+<img width="969" height="644" alt="image" src="https://github.com/user-attachments/assets/6b3a3133-2324-4beb-9126-024bba8c8aca" />
 
 
 ### Основные функции
@@ -97,11 +96,14 @@ $$
 | Функция              | Модуль     | Назначение                                      |
 |----------------------|------------|-------------------------------------------------|
 | `validate_x`         | control    | Проверка допустимости X                         |
-| `convert_x_to_q`     | control    | Расчёт Q по кусочной формуле (возвращает double)|
+| `convert_x_to_q`     | control    | Расчёт Q по кусочной формуле                    |
 | `check_series`       | control    | Контроль типа B (серия отклонений)              |
 | `print_state`        | control    | Вывод состояния                                 |
 | `open_source`        | io         | Открытие файла или stdin                        |
-| `process_stream`     | main       | Обработка потока данных (чтение → контроль)     |
+| `clear_input_buffer` | io         | Очистка буфера ввода                            |
+| `process_stream`     | process    | Обработка потока данных                         |
+| `run_file`           | process    | Открытие файла + обработка + итог               |
+| `print_summary`      | process    | Вывод числа обработанных значений               |
 
 **Поток данных:**  
 `X → validate_x() → convert_x_to_q() → Q → check_series() → STATE`
@@ -131,7 +133,7 @@ $$
 
 ![Блок-схема основного алгоритма](images/flowchart_main.png)
 
-### 5.2. Блок-схема обработки одного значения (process_stream)
+### 5.2. Блок-схема обработки потока (process_stream)
 
 ![Блок-схема process_stream](images/flowchart_process.png)
 
@@ -146,4 +148,4 @@ $$
 ## Информация о разработчике
 
 Гусев Данил  
-бИЦТ-261
+БИЦТ-261
