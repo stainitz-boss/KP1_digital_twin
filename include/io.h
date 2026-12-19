@@ -16,4 +16,9 @@
  */
 FILE *open_source(const char *filename);
 
+/**
+ * @brief Очищает буфер ввода до конца строки или EOF.
+ */
+void clear_input_buffer(void);
+
 #endif /* IO_H */
