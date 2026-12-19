@@ -21,6 +21,7 @@
 int main(void)
 {
     setlocale(LC_ALL, "RUS");
+    setlocale(LC_NUMERIC, "C");
 
     double q0 = 30.0;
     int series_limit = DEFAULT_SERIES_LIMIT;
