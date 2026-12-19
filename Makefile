@@ -5,8 +5,8 @@ LDFLAGS  =
 SRC_DIR  = src
 OBJ_DIR  = obj
 
-SOURCES  = $(SRC_DIR)/main.c $(SRC_DIR)/control.c $(SRC_DIR)/io.c
-OBJECTS  = $(OBJ_DIR)/main.o $(OBJ_DIR)/control.o $(OBJ_DIR)/io.o
+SOURCES  = $(SRC_DIR)/main.c $(SRC_DIR)/control.c $(SRC_DIR)/io.c $(SRC_DIR)/process.c
+OBJECTS  = $(OBJ_DIR)/main.o $(OBJ_DIR)/control.o $(OBJ_DIR)/io.o $(OBJ_DIR)/process.o
 TARGET   = digital_twin
 
 .PHONY: all clean run
