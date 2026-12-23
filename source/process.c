@@ -1,16 +1,14 @@
 /**
  * @file process.c
- * @brief Реализация обработки потока измерений
+ * @brief Обработка потока измерений + накопление Q для статистики
  */
 
 #include "process.h"
 #include "control.h"
 #include "io.h"
+#include "stats.h"
 #include <stdio.h>
 
-/**
- * @brief Обрабатывает поток данных (файл или stdin).
- */
 int process_stream(FILE *fp, double q0, int series_limit)
 {
     double x;
@@ -19,6 +17,9 @@ int process_stream(FILE *fp, double q0, int series_limit)
     int dir = 0;
     State state;
     int n = 0;
+
+    /* Накопление выборки Q */
+    double q_values[MAX_SAMPLES];
 
     printf("------------------------------------------------------------\n");
 
@@ -31,6 +32,11 @@ int process_stream(FILE *fp, double q0, int series_limit)
         }
 
         q = convert_x_to_q(x);
+
+        /* Сохраняем Q в массив (если есть место) */
+        if (n < MAX_SAMPLES)
+            q_values[n] = q;
+
         n++;
 
         state = check_series(q, q0, &series, &dir, series_limit);
@@ -44,12 +50,18 @@ int process_stream(FILE *fp, double q0, int series_limit)
         fprintf(stderr, "Ошибка при чтении потока данных\n");
     }
 
+    /* Статистика по накопленной выборке Q */
+    if (n > MAX_SAMPLES) {
+        fprintf(stderr, "Предупреждение: обработано %d значений, в массив попало только %d\n",
+                n, MAX_SAMPLES);
+        print_stats(q_values, MAX_SAMPLES);
+    } else {
+        print_stats(q_values, n);
+    }
+
     return n;
 }
 
-/**
- * @brief Открывает файл, обрабатывает его и выводит итог.
- */
 void run_file(const char *filename, double q0, int series_limit)
 {
     FILE *fp;
@@ -68,9 +80,6 @@ void run_file(const char *filename, double q0, int series_limit)
     print_summary(n);
 }
 
-/**
- * @brief Выводит количество обработанных значений и предупреждение при n == 0.
- */
 void print_summary(int n)
 {
     printf("------------------------------------------------------------\n");
